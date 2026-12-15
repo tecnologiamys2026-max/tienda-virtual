@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Brand {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Size {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  type      String    @default("TALLA") // TALLA (ropa/calzado) | TAMANO (perfumes ml/oz)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Color {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  hexCode   String?   @default("#000000")
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id              Int      @id @default(autoincrement())
+  name            String
+  description     String?  @db.Text
+  price           Decimal  @db.Decimal(10, 2)
+  imageUrl        String?
+  gender          String?  // "Dama" | "Caballero" | "Unisex"
+  productType     String   @default("ROPA") // "ROPA" | "PERFUME" | "OTRO"
+  measurementType String   @default("TALLA") // "TALLA" | "TAMANO" | "NINGUNA"
+
+  brandId    Int
+  brand      Brand    @relation(fields: [brandId], references: [id])
+
+  categoryId Int
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  sizes  Size[]
+  colors Color[]
+
+  isAvailable Boolean @default(true)
+  costPrice   Decimal @default(0) @db.Decimal(10, 2)
+  stock       Int     @default(0)
+
+  orderItems OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Setting {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique
+  value     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  customerName  String?
+  customerPhone String?
+  totalAmount   Decimal     @db.Decimal(10, 2)
+  status        String      @default("COMPLETED") // PENDING | COMPLETED | CANCELLED
+  paymentMethod String?     // EFECTIVO | TARJETA | TRANSFERENCIA
+
+  items OrderItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model OrderItem {
+  id Int @id @default(autoincrement())
+
+  orderId Int
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId Int
+  product   Product @relation(fields: [productId], references: [id])
+
+  quantity      Int
+  price         Decimal @db.Decimal(10, 2)
+  selectedSize  String?
+  selectedColor String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
