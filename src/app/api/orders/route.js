@@ -80,13 +80,37 @@ export async function PATCH(request) {
     if (!id || !status) {
       return NextResponse.json({ error: 'Datos incompletos' }, { status: 400 });
     }
-    const updated = await prisma.order.update({
-      where: { id: Number(id) },
-      data: { status: String(status) },
+    const orderId = Number(id);
+    const nextStatus = String(status);
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const existing = await tx.order.findUnique({
+        where: { id: orderId },
+        include: { items: true },
+      });
+      if (!existing) {
+        throw new Error('Pedido no encontrado');
+      }
+
+      if (existing.status === 'PENDING' && nextStatus === 'COMPLETED') {
+        for (const item of existing.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { stock: { decrement: item.quantity } },
+          });
+        }
+      }
+
+      return tx.order.update({
+        where: { id: orderId },
+        data: { status: nextStatus },
+        include: { items: { include: { product: true } } },
+      });
     });
+
     return NextResponse.json(updated);
   } catch (error) {
-    return NextResponse.json({ error: 'Error al actualizar pedido' }, { status: 500 });
+    return NextResponse.json({ error: error.message || 'Error al actualizar pedido' }, { status: 500 });
   }
 }
 

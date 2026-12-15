@@ -43,9 +43,13 @@ model Color {
 
 model Product {
   id              Int      @id @default(autoincrement())
+  referenceCode   String?
   name            String
   description     String?  @db.Text
   price           Decimal  @db.Decimal(10, 2)
+  divisaPrice     Decimal? @db.Decimal(10, 2) // Oferta pagando en divisa (Zelle/Binance/Efectivo)
+  wholesalePrice  Decimal? @db.Decimal(10, 2) // Precio al mayor en USD
+  wholesaleMinQty Int      @default(3)        // Cantidad mínima para mayor
   imageUrl        String?
   gender          String?  // "Dama" | "Caballero" | "Unisex"
   productType     String   @default("ROPA") // "ROPA" | "PERFUME" | "OTRO"

@@ -39,9 +39,13 @@ export async function POST(request) {
   try {
     const data = await request.formData();
     const file = data.get('image');
+    const referenceCode = data.get('referenceCode') ? String(data.get('referenceCode')).trim() : null;
     const name = String(data.get('name') || '').trim();
     const description = data.get('description') ? String(data.get('description')).trim() : null;
     const price = data.get('price');
+    const divisaPriceRaw = data.get('divisaPrice');
+    const wholesalePriceRaw = data.get('wholesalePrice');
+    const wholesaleMinQtyRaw = data.get('wholesaleMinQty');
     const gender = data.get('gender') ? String(data.get('gender')).trim() : null;
     const productType = String(data.get('productType') || 'ROPA').trim();
     const measurementType = String(data.get('measurementType') || 'TALLA').trim();
@@ -65,9 +69,13 @@ export async function POST(request) {
 
     const newProduct = await prisma.product.create({
       data: {
+        referenceCode,
         name,
         description,
         price: parseFloat(price),
+        divisaPrice: divisaPriceRaw ? parseFloat(divisaPriceRaw) : null,
+        wholesalePrice: wholesalePriceRaw ? parseFloat(wholesalePriceRaw) : null,
+        wholesaleMinQty: wholesaleMinQtyRaw ? parseInt(wholesaleMinQtyRaw, 10) || 3 : 3,
         costPrice: parseFloat(costPrice) || 0,
         stock: parseInt(stock, 10) || 0,
         gender,
@@ -94,9 +102,13 @@ export async function PUT(request) {
   try {
     const data = await request.formData();
     const id = parseInt(data.get('id'), 10);
+    const referenceCode = data.get('referenceCode') ? String(data.get('referenceCode')).trim() : null;
     const name = String(data.get('name') || '').trim();
     const description = data.get('description') ? String(data.get('description')).trim() : null;
     const price = data.get('price');
+    const divisaPriceRaw = data.get('divisaPrice');
+    const wholesalePriceRaw = data.get('wholesalePrice');
+    const wholesaleMinQtyRaw = data.get('wholesaleMinQty');
     const gender = data.get('gender') ? String(data.get('gender')).trim() : null;
     const productType = String(data.get('productType') || 'ROPA').trim();
     const measurementType = String(data.get('measurementType') || 'TALLA').trim();
@@ -115,9 +127,13 @@ export async function PUT(request) {
     const colorIds = parseIdList(data, 'colorIds', 'colors');
 
     const updateData = {
+      referenceCode,
       name,
       description,
       price: parseFloat(price),
+      divisaPrice: divisaPriceRaw ? parseFloat(divisaPriceRaw) : null,
+      wholesalePrice: wholesalePriceRaw ? parseFloat(wholesalePriceRaw) : null,
+      wholesaleMinQty: wholesaleMinQtyRaw ? parseInt(wholesaleMinQtyRaw, 10) || 3 : 3,
       costPrice: parseFloat(costPrice) || 0,
       stock: parseInt(stock, 10) || 0,
       gender,

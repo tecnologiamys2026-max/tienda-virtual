@@ -21,9 +21,13 @@ import {
 
 const EMPTY_PRODUCT = {
   id: null,
+  referenceCode: "",
   name: "",
   description: "",
   price: "",
+  divisaPrice: "",
+  wholesalePrice: "",
+  wholesaleMinQty: "3",
   costPrice: "0",
   stock: "1",
   gender: "Dama",
@@ -51,9 +55,12 @@ export default function AdminPage() {
   const [colors, setColors] = useState([]);
   const [orders, setOrders] = useState([]);
   const [settings, setSettings] = useState({
-    storeName: "Tienda Virtual",
-    storeSubtitle: "Moda, Ropa & Perfumería Exclusiva",
+    storeName: "EMESHOP",
+    storeSubtitle: "Ropa, Belleza, Carteras & Perfumería",
     currency: "USD",
+    bcvRate: "52.50",
+    paymentMethods:
+      "Pago Móvil (BCV), Transferencia Bs, Binance USDT, Zelle, Divisas en Efectivo",
     whatsapp: "",
     adminPassword: "admin123",
   });
@@ -126,6 +133,8 @@ export default function AdminPage() {
         storeName: cfg.storeName || prev.storeName,
         storeSubtitle: cfg.storeSubtitle || prev.storeSubtitle,
         currency: cfg.currency || prev.currency,
+        bcvRate: cfg.bcvRate || prev.bcvRate,
+        paymentMethods: cfg.paymentMethods || prev.paymentMethods,
         whatsapp: cfg.whatsapp || "",
         adminPassword: cfg.adminPassword || "admin123",
       }));
@@ -230,9 +239,17 @@ export default function AdminPage() {
     try {
       const fd = new FormData();
       if (productForm.id) fd.append("id", String(productForm.id));
+      fd.append("referenceCode", productForm.referenceCode.trim());
       fd.append("name", productForm.name.trim());
       fd.append("description", productForm.description || "");
       fd.append("price", String(productForm.price));
+      if (productForm.divisaPrice) {
+        fd.append("divisaPrice", String(productForm.divisaPrice));
+      }
+      if (productForm.wholesalePrice) {
+        fd.append("wholesalePrice", String(productForm.wholesalePrice));
+        fd.append("wholesaleMinQty", String(productForm.wholesaleMinQty || "3"));
+      }
       fd.append("costPrice", String(productForm.costPrice || "0"));
       fd.append("stock", String(productForm.stock || "0"));
       fd.append("gender", productForm.gender);
@@ -275,9 +292,13 @@ export default function AdminPage() {
   function startEditProduct(p) {
     setProductForm({
       id: p.id,
+      referenceCode: p.referenceCode || "",
       name: p.name,
       description: p.description || "",
       price: String(p.price),
+      divisaPrice: p.divisaPrice != null ? String(p.divisaPrice) : "",
+      wholesalePrice: p.wholesalePrice != null ? String(p.wholesalePrice) : "",
+      wholesaleMinQty: String(p.wholesaleMinQty || "3"),
       costPrice: String(p.costPrice ?? "0"),
       stock: String(p.stock ?? "0"),
       gender: p.gender || "Dama",
@@ -480,6 +501,37 @@ export default function AdminPage() {
     }
   }
 
+  async function handleUpdateOrderStatus(id, status) {
+    const res = await fetch("/api/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id, status }),
+    });
+    if (res.ok) {
+      toast.success(
+        status === "COMPLETED"
+          ? "Pedido procesado y stock descontado"
+          : "Estado del pedido actualizado"
+      );
+      await loadAllData();
+    } else {
+      toast.error("Error al actualizar el pedido");
+    }
+  }
+
+  async function handleDeleteOrder(id) {
+    if (!window.confirm("¿Eliminar este pedido del historial?")) return;
+    const res = await fetch("/api/orders", {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id }),
+    });
+    if (res.ok) {
+      toast.success("Pedido eliminado");
+      await loadAllData();
+    }
+  }
+
   async function handleSaveSettings(e) {
     e.preventDefault();
     const res = await fetch("/api/settings", {
@@ -669,7 +721,25 @@ export default function AdminPage() {
                 </div>
               )}
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <div>
+                  <label className="block text-xs text-slate-500 mb-1">
+                    Referencia (ej: 03)
+                  </label>
+                  <input
+                    type="text"
+                    value={productForm.referenceCode}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        referenceCode: e.target.value,
+                      }))
+                    }
+                    placeholder="Ej: REF-03"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+
                 <div className="sm:col-span-2">
                   <label className="block text-xs text-slate-500 mb-1">
                     Nombre del producto *
@@ -824,6 +894,65 @@ export default function AdminPage() {
                       setProductForm((p) => ({ ...p, stock: e.target.value }))
                     }
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                  />
+                </div>
+              </div>
+
+              {/* Oferta Divisa & Precio al Mayor */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-emerald-900 mb-1">
+                    Oferta en Divisa ($) (Binance / Zelle / Efec.)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={productForm.divisaPrice}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        divisaPrice: e.target.value,
+                      }))
+                    }
+                    placeholder="Opcional, más económico"
+                    className="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Precio al Mayor ($)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={productForm.wholesalePrice}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        wholesalePrice: e.target.value,
+                      }))
+                    }
+                    placeholder="Opcional"
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Mínimo unidades al Mayor
+                  </label>
+                  <input
+                    type="number"
+                    min={2}
+                    value={productForm.wholesaleMinQty}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        wholesaleMinQty: e.target.value,
+                      }))
+                    }
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm"
                   />
                 </div>
               </div>
@@ -1020,6 +1149,11 @@ export default function AdminPage() {
                             )}
                             <div>
                               <p className="font-semibold text-[#1f1126]">
+                                {p.referenceCode && (
+                                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 mr-1.5">
+                                    Ref: {p.referenceCode}
+                                  </span>
+                                )}
                                 {p.name}
                               </p>
                               <p className="text-[11px] text-slate-500">
@@ -1038,8 +1172,21 @@ export default function AdminPage() {
                             </p>
                           )}
                         </td>
-                        <td className="py-2.5 pr-3 font-semibold">
-                          ${Number(p.price).toFixed(2)}
+                        <td className="py-2.5 pr-3">
+                          <span className="font-semibold">
+                            ${Number(p.price).toFixed(2)}
+                          </span>
+                          {p.divisaPrice != null && (
+                            <p className="text-[10px] text-emerald-700 font-medium">
+                              Divisa: ${Number(p.divisaPrice).toFixed(2)}
+                            </p>
+                          )}
+                          {p.wholesalePrice != null && (
+                            <p className="text-[10px] text-fuchsia-700 font-medium">
+                              Mayor ({p.wholesaleMinQty}+): $
+                              {Number(p.wholesalePrice).toFixed(2)}
+                            </p>
+                          )}
                         </td>
                         <td className="py-2.5 pr-3">{p.stock} uds</td>
                         <td className="py-2.5 text-right space-x-2">
@@ -1419,36 +1566,112 @@ export default function AdminPage() {
             </form>
 
             <div className="lg:col-span-7 bg-white border border-rose-100 rounded-2xl p-5 shadow-sm space-y-3">
-              <h2 className="text-sm font-bold">
-                Historial de Pedidos ({orders.length})
-              </h2>
-              <div className="space-y-2.5 max-h-[500px] overflow-y-auto">
-                {orders.map((o) => (
-                  <div
-                    key={o.id}
-                    className="p-3 rounded-xl border border-slate-100 bg-slate-50/70 text-xs space-y-1.5"
-                  >
-                    <div className="flex justify-between font-semibold">
-                      <span>
-                        #{o.id} · {o.customerName || "Cliente"} (
-                        {o.paymentMethod})
-                      </span>
-                      <span className="text-rose-700">
-                        ${Number(o.totalAmount).toFixed(2)}
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-600">
-                      {(o.items || []).map((it) => (
-                        <div key={it.id}>
-                          • {it.product?.name} x{it.quantity}{" "}
-                          {[it.selectedSize, it.selectedColor]
-                            .filter(Boolean)
-                            .join(" · ")}
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-bold">
+                  Historial de Pedidos ({orders.length})
+                </h2>
+                {orders.some((o) => o.status === "PENDING") && (
+                  <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
+                    Pendientes:{" "}
+                    {orders.filter((o) => o.status === "PENDING").length}
+                  </span>
+                )}
+              </div>
+              <div className="space-y-2.5 max-h-[540px] overflow-y-auto">
+                {orders.length === 0 ? (
+                  <p className="text-xs text-slate-400 py-8 text-center">
+                    Aún no hay pedidos registrados.
+                  </p>
+                ) : (
+                  orders.map((o) => (
+                    <div
+                      key={o.id}
+                      className={`p-3.5 rounded-xl border text-xs space-y-2 ${
+                        o.status === "PENDING"
+                          ? "border-amber-300 bg-amber-50/50"
+                          : "border-slate-100 bg-slate-50/70"
+                      }`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-semibold">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span>
+                            #{o.id} · {o.customerName || "Cliente"}
+                          </span>
+                          {o.customerPhone && (
+                            <span className="text-[11px] font-normal text-slate-500">
+                              ({o.customerPhone})
+                            </span>
+                          )}
+                          <span className="text-[10px] px-2 py-0.5 rounded bg-slate-200/70 text-slate-700">
+                            {o.paymentMethod || "WHATSAPP"}
+                          </span>
+                          <span
+                            className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
+                              o.status === "PENDING"
+                                ? "bg-amber-200 text-amber-900"
+                                : o.status === "CANCELLED"
+                                ? "bg-rose-100 text-rose-700"
+                                : "bg-emerald-100 text-emerald-800"
+                            }`}
+                          >
+                            {o.status === "PENDING"
+                              ? "PENDIENTE"
+                              : o.status === "CANCELLED"
+                              ? "CANCELADO"
+                              : "COMPLETADO"}
+                          </span>
                         </div>
-                      ))}
+                        <span className="text-rose-700 font-bold">
+                          ${Number(o.totalAmount).toFixed(2)}
+                        </span>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600">
+                        {(o.items || []).map((it) => (
+                          <div key={it.id}>
+                            • {it.product?.name} x{it.quantity}{" "}
+                            {[it.selectedSize, it.selectedColor]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200/60">
+                        {o.status === "PENDING" && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateOrderStatus(o.id, "COMPLETED")
+                              }
+                              className="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold cursor-pointer"
+                            >
+                              Procesar y Completar
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleUpdateOrderStatus(o.id, "CANCELLED")
+                              }
+                              className="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-50 text-[11px] font-medium cursor-pointer"
+                            >
+                              Cancelar
+                            </button>
+                          </>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOrder(o.id)}
+                          className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
+                          title="Eliminar pedido"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </div>
           </div>
@@ -1493,10 +1716,10 @@ export default function AdminPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs text-slate-500 mb-1">
-                  WhatsApp para Pedidos (con código de país)
+                  WhatsApp para Pedidos (ej: 584144369930)
                 </label>
                 <input
                   type="text"
@@ -1504,14 +1727,30 @@ export default function AdminPage() {
                   onChange={(e) =>
                     setSettings((s) => ({ ...s, whatsapp: e.target.value }))
                   }
-                  placeholder="Ej: 18095551234"
+                  placeholder="Ej: 584144369930"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                 />
               </div>
 
               <div>
+                <label className="block text-xs font-semibold text-emerald-700 mb-1">
+                  Tasa BCV del día (Bs por 1 USD)
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  value={settings.bcvRate}
+                  onChange={(e) =>
+                    setSettings((s) => ({ ...s, bcvRate: e.target.value }))
+                  }
+                  placeholder="Ej: 52.50"
+                  className="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold"
+                />
+              </div>
+
+              <div>
                 <label className="block text-xs text-slate-500 mb-1">
-                  Moneda
+                  Moneda base
                 </label>
                 <select
                   value={settings.currency}
@@ -1525,6 +1764,21 @@ export default function AdminPage() {
                   <option value="EUR">EUR (€)</option>
                 </select>
               </div>
+            </div>
+
+            <div>
+              <label className="block text-xs text-slate-500 mb-1">
+                Métodos de Pago (separados por coma)
+              </label>
+              <input
+                type="text"
+                value={settings.paymentMethods}
+                onChange={(e) =>
+                  setSettings((s) => ({ ...s, paymentMethods: e.target.value }))
+                }
+                placeholder="Pago Móvil (BCV), Transferencia Bs, Binance USDT, Zelle, Divisas en Efectivo"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+              />
             </div>
 
             <div>
