@@ -5,6 +5,7 @@ const DEFAULT_SETTINGS = {
   storeSubtitle: 'Ropa, Belleza, Carteras & Perfumería',
   currency: 'USD',
   bcvRate: '52.50',
+  wholesaleMinQty: '3',
   paymentMethods: 'Pago Móvil (BCV), Transferencia Bs, Binance USDT, Zelle, Divisas en Efectivo',
   whatsapp: '',
   adminPassword: 'admin123',

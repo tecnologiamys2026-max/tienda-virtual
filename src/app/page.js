@@ -892,15 +892,16 @@ export default function StorefrontPage() {
                 <div className="space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   <div className="flex items-baseline justify-between gap-2">
                     <span className="text-xs font-semibold text-slate-600">
-                      Detal:
+                      Precio ($ / Bs BCV):
                     </span>
                     <div className="text-right">
                       <span className="text-xl font-extrabold text-rose-700">
                         {formatPrice(quickProduct.price, settings.currency)}
                       </span>
                       {formatBs(quickProduct.price, settings.bcvRate) && (
-                        <span className="block text-xs font-semibold text-slate-600">
-                          {formatBs(quickProduct.price, settings.bcvRate)} (BCV)
+                        <span className="block text-xs font-bold text-slate-700">
+                          En Bs (BCV):{" "}
+                          {formatBs(quickProduct.price, settings.bcvRate)}
                         </span>
                       )}
                     </div>
@@ -908,7 +909,7 @@ export default function StorefrontPage() {
 
                   {quickProduct.divisaPrice != null && (
                     <div className="flex items-center justify-between text-xs bg-emerald-100/80 text-emerald-900 px-2.5 py-1 rounded-lg font-bold">
-                      <span>Oferta Divisa (Binance / Zelle / Efec.):</span>
+                      <span>Si paga en divisas:</span>
                       <span>
                         {formatPrice(quickProduct.divisaPrice, settings.currency)}
                       </span>
@@ -918,7 +919,7 @@ export default function StorefrontPage() {
                   {quickProduct.wholesalePrice != null && (
                     <div className="flex items-center justify-between text-xs bg-fuchsia-50 text-fuchsia-900 px-2.5 py-1 rounded-lg font-semibold">
                       <span>
-                        Al Mayor ({quickProduct.wholesaleMinQty || 3}+ uds):
+                        De {quickProduct.wholesaleMinQty || 3} en adelante:
                       </span>
                       <span>
                         {formatPrice(
@@ -1354,14 +1355,14 @@ function ProductCard({
 
           {product.divisaPrice != null && (
             <div className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 flex items-center justify-between">
-              <span>Oferta Divisa:</span>
+              <span>Si paga en divisas:</span>
               <span>{formatPrice(product.divisaPrice, currency)}</span>
             </div>
           )}
 
           {product.wholesalePrice != null && (
             <div className="text-[10px] font-semibold text-fuchsia-800 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-2 py-1 flex items-center justify-between">
-              <span>Mayor ({product.wholesaleMinQty || 3}+):</span>
+              <span>De {product.wholesaleMinQty || 3} en adelante:</span>
               <span>
                 {formatPrice(product.wholesalePrice, currency)}
                 {bsWholesale ? ` · ${bsWholesale}` : ""}

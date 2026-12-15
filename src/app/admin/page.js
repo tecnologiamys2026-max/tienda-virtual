@@ -59,6 +59,7 @@ export default function AdminPage() {
     storeSubtitle: "Ropa, Belleza, Carteras & Perfumería",
     currency: "USD",
     bcvRate: "52.50",
+    wholesaleMinQty: "3",
     paymentMethods:
       "Pago Móvil (BCV), Transferencia Bs, Binance USDT, Zelle, Divisas en Efectivo",
     whatsapp: "",
@@ -134,10 +135,18 @@ export default function AdminPage() {
         storeSubtitle: cfg.storeSubtitle || prev.storeSubtitle,
         currency: cfg.currency || prev.currency,
         bcvRate: cfg.bcvRate || prev.bcvRate,
+        wholesaleMinQty: cfg.wholesaleMinQty || prev.wholesaleMinQty,
         paymentMethods: cfg.paymentMethods || prev.paymentMethods,
         whatsapp: cfg.whatsapp || "",
         adminPassword: cfg.adminPassword || "admin123",
       }));
+      if (cfg.wholesaleMinQty) {
+        setProductForm((prev) =>
+          prev.id
+            ? prev
+            : { ...prev, wholesaleMinQty: String(cfg.wholesaleMinQty) }
+        );
+      }
       if (cfg.adminPassword) setExpectedPassword(cfg.adminPassword);
     }
   }, []);
@@ -850,7 +859,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">
-                    Precio Venta *
+                    Precio Venta ($) *
                   </label>
                   <input
                     required
@@ -863,6 +872,18 @@ export default function AdminPage() {
                     placeholder="0.00"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                   />
+                  {productForm.price && Number(settings.bcvRate) > 0 && (
+                    <span className="block text-[10px] text-emerald-700 font-semibold mt-0.5">
+                      ≈ Bs.{" "}
+                      {(
+                        Number(productForm.price) * Number(settings.bcvRate)
+                      ).toLocaleString("es-VE", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      })}{" "}
+                      (BCV)
+                    </span>
+                  )}
                 </div>
 
                 <div>
@@ -1745,6 +1766,24 @@ export default function AdminPage() {
                   }
                   placeholder="Ej: 52.50"
                   className="w-full px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50/40 text-sm font-semibold"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-semibold text-fuchsia-800 mb-1">
+                  Cantidad mínima para Precio al Mayor (ej: 3)
+                </label>
+                <input
+                  type="number"
+                  min={2}
+                  value={settings.wholesaleMinQty}
+                  onChange={(e) =>
+                    setSettings((s) => ({
+                      ...s,
+                      wholesaleMinQty: e.target.value,
+                    }))
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-fuchsia-200 bg-fuchsia-50/30 text-sm font-semibold"
                 />
               </div>
 
