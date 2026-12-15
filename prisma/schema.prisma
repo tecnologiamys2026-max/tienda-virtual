@@ -46,10 +46,11 @@ model Product {
   referenceCode   String?
   name            String
   description     String?  @db.Text
-  price           Decimal  @db.Decimal(10, 2)
-  divisaPrice     Decimal? @db.Decimal(10, 2) // Oferta pagando en divisa (Zelle/Binance/Efectivo)
-  wholesalePrice  Decimal? @db.Decimal(10, 2) // Precio al mayor en USD
-  wholesaleMinQty Int      @default(3)        // Cantidad mínima para mayor
+  price                Decimal  @db.Decimal(10, 2)
+  divisaPrice          Decimal? @db.Decimal(10, 2) // Detal pagando en divisa
+  wholesalePrice       Decimal? @db.Decimal(10, 2) // Mayor a tasa BCV ($)
+  wholesaleDivisaPrice Decimal? @db.Decimal(10, 2) // Mayor pagando en divisa ($)
+  wholesaleMinQty      Int      @default(3)        // Cantidad mínima para mayor
   imageUrl        String?
   gender          String?  // "Dama" | "Caballero" | "Unisex"
   productType     String   @default("ROPA") // "ROPA" | "PERFUME" | "OTRO"

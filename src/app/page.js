@@ -37,17 +37,24 @@ function formatBs(usdAmount, bcvRate) {
 function getEffectiveUnitPrice(item, paymentChoice = "BS_BCV") {
   const base = Number(item.price || 0);
   const minQty = Number(item.wholesaleMinQty || 3);
-  const hasWholesale =
-    item.wholesalePrice != null && Number(item.quantity || 1) >= minQty;
-  const wholesale = hasWholesale ? Number(item.wholesalePrice) : null;
-  const divisa =
-    paymentChoice === "DIVISA" && item.divisaPrice != null
-      ? Number(item.divisaPrice)
-      : null;
+  const isWholesale = Number(item.quantity || 1) >= minQty;
 
-  if (divisa != null && wholesale != null) return Math.min(divisa, wholesale);
-  if (divisa != null) return divisa;
-  if (wholesale != null) return wholesale;
+  if (paymentChoice === "DIVISA") {
+    if (isWholesale && item.wholesaleDivisaPrice != null) {
+      return Number(item.wholesaleDivisaPrice);
+    }
+    if (isWholesale && item.wholesalePrice != null) {
+      return item.divisaPrice != null
+        ? Math.min(Number(item.divisaPrice), Number(item.wholesalePrice))
+        : Number(item.wholesalePrice);
+    }
+    if (item.divisaPrice != null) return Number(item.divisaPrice);
+    return base;
+  }
+
+  if (isWholesale && item.wholesalePrice != null) {
+    return Number(item.wholesalePrice);
+  }
   return base;
 }
 
@@ -208,6 +215,10 @@ export default function StorefrontPage() {
             product.wholesalePrice != null
               ? Number(product.wholesalePrice)
               : null,
+          wholesaleDivisaPrice:
+            product.wholesaleDivisaPrice != null
+              ? Number(product.wholesaleDivisaPrice)
+              : null,
           wholesaleMinQty: product.wholesaleMinQty || 3,
           imageUrl: product.imageUrl,
           selectedSize: chosenSize || null,
@@ -235,6 +246,44 @@ export default function StorefrontPage() {
 
   function removeCartItem(key) {
     setCart((prev) => prev.filter((item) => item.key !== key));
+  }
+
+  function getProductCartQty(productId) {
+    return cart
+      .filter((item) => item.productId === productId)
+      .reduce((sum, item) => sum + item.quantity, 0);
+  }
+
+  function handleCardIncrement(product) {
+    const sizesList = product.sizes || [];
+    const colorsList = product.colors || [];
+    if (sizesList.length > 1 || colorsList.length > 1) {
+      openQuickView(product);
+      return;
+    }
+    addToCart(
+      product,
+      sizesList[0]?.name || "",
+      colorsList[0]?.name || "",
+      1
+    );
+  }
+
+  function handleCardDecrement(product) {
+    setCart((prev) => {
+      const idx = [...prev]
+        .reverse()
+        .findIndex((item) => item.productId === product.id);
+      if (idx === -1) return prev;
+      const realIdx = prev.length - 1 - idx;
+      const target = prev[realIdx];
+      if (target.quantity <= 1) {
+        return prev.filter((_, i) => i !== realIdx);
+      }
+      return prev.map((item, i) =>
+        i === realIdx ? { ...item, quantity: item.quantity - 1 } : item
+      );
+    });
   }
 
   const isDivisaPayment =
@@ -729,6 +778,9 @@ export default function StorefrontPage() {
                         currency={settings.currency}
                         bcvRate={settings.bcvRate}
                         measureLabel={measureLabelFor(product)}
+                        cartQty={getProductCartQty(product.id)}
+                        onIncrement={() => handleCardIncrement(product)}
+                        onDecrement={() => handleCardDecrement(product)}
                         onToggleFavorite={toggleFavorite}
                         onQuickView={openQuickView}
                       />
@@ -815,6 +867,9 @@ export default function StorefrontPage() {
                         currency={settings.currency}
                         bcvRate={settings.bcvRate}
                         measureLabel={measureLabelFor(product)}
+                        cartQty={getProductCartQty(product.id)}
+                        onIncrement={() => handleCardIncrement(product)}
+                        onDecrement={() => handleCardDecrement(product)}
                         onToggleFavorite={toggleFavorite}
                         onQuickView={openQuickView}
                       />
@@ -1190,6 +1245,31 @@ export default function StorefrontPage() {
           </div>
         </div>
       )}
+
+      {/* Floating Bottom Cart Bar */}
+      {cartCount > 0 && !cartOpen && (
+        <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[92%] max-w-md bg-gradient-to-r from-[#be185d] to-[#db2777] text-white rounded-2xl px-4 py-3 shadow-2xl shadow-rose-900/40 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-base font-extrabold leading-tight">
+              {formatPrice(cartTotal, settings.currency)}
+            </div>
+            <div className="text-[11px] text-rose-100">
+              {cartCount} {cartCount === 1 ? "artículo" : "artículos"}
+              {formatBs(cartTotal, settings.bcvRate)
+                ? ` · ${formatBs(cartTotal, settings.bcvRate)}`
+                : ""}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setCartOpen(true)}
+            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white text-xs font-bold shadow cursor-pointer"
+          >
+            Ver pedido
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -1200,14 +1280,19 @@ function ProductCard({
   currency,
   bcvRate,
   measureLabel,
+  cartQty,
+  onIncrement,
+  onDecrement,
   onToggleFavorite,
   onQuickView,
 }) {
-  const bsPrice = formatBs(product.price, bcvRate);
+  const bsDetal = formatBs(product.price, bcvRate);
   const bsWholesale =
     product.wholesalePrice != null
       ? formatBs(product.wholesalePrice, bcvRate)
       : null;
+  const hasPromoDivisa =
+    product.divisaPrice != null || product.wholesaleDivisaPrice != null;
 
   return (
     <article className="bg-white border border-rose-200/80 hover:border-rose-400 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
@@ -1235,11 +1320,6 @@ function ProductCard({
               ? "Ropa"
               : "Belleza"}
           </span>
-          {product.referenceCode && (
-            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-amber-300 text-[#1f1126] shadow-sm">
-              Ref: {product.referenceCode}
-            </span>
-          )}
           {product.gender && (
             <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#1f1126]/85 text-white">
               {product.gender}
@@ -1265,99 +1345,118 @@ function ProductCard({
 
       <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] font-medium">
-            <span className="text-rose-600">{product.brand?.name}</span>
-            <span className="text-slate-400">{product.category?.name}</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
+            <span className="text-rose-600 font-mono">
+              {product.referenceCode || product.brand?.name}
+            </span>
+            <span className="text-slate-400 font-medium">
+              {product.category?.name}
+            </span>
           </div>
           <h3
             onClick={() => onQuickView(product)}
-            className="font-bold text-sm text-[#1f1126] line-clamp-1 cursor-pointer hover:text-rose-600"
+            className="font-extrabold text-sm text-[#1f1126] uppercase line-clamp-2 cursor-pointer hover:text-rose-600"
           >
             {product.name}
           </h3>
-          {product.description && (
-            <p className="text-xs text-slate-500 line-clamp-2">
-              {product.description}
-            </p>
-          )}
         </div>
 
-        <div className="space-y-1.5">
-          {product.sizes && product.sizes.length > 0 && (
-            <div className="flex flex-wrap items-center gap-1">
-              <span className="text-[10px] text-slate-400 mr-0.5">
-                {measureLabel}:
-              </span>
-              {product.sizes.slice(0, 5).map((s) => (
-                <span
-                  key={s.id}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold"
-                >
-                  {s.name}
+        {(product.sizes?.length > 0 || product.colors?.length > 0) && (
+          <div className="space-y-1">
+            {product.sizes && product.sizes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1">
+                <span className="text-[10px] text-slate-400 mr-0.5">
+                  {measureLabel}:
                 </span>
-              ))}
+                {product.sizes.slice(0, 5).map((s) => (
+                  <span
+                    key={s.id}
+                    className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200 font-semibold"
+                  >
+                    {s.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {product.colors && product.colors.length > 0 && (
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] text-slate-400">Colores:</span>
+                {product.colors.slice(0, 6).map((c) => (
+                  <span
+                    key={c.id}
+                    title={c.name}
+                    className="h-3 w-3 rounded-full border border-black/20"
+                    style={{ backgroundColor: c.hexCode || "#000" }}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Bloque de precios estilo PROMO DIVISAS / MAYOR / DETAL / BCV */}
+        <div className="pt-2 border-t border-rose-100 space-y-1">
+          {hasPromoDivisa && (
+            <div className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider">
+              PROMO DIVISAS
             </div>
           )}
 
-          {product.colors && product.colors.length > 0 && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-slate-400">Colores:</span>
-              {product.colors.slice(0, 6).map((c) => (
-                <span
-                  key={c.id}
-                  title={c.name}
-                  className="h-3 w-3 rounded-full border border-black/20"
-                  style={{ backgroundColor: c.hexCode || "#000" }}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-
-        <div className="pt-2 border-t border-rose-100 space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
+          {(product.wholesaleDivisaPrice != null ||
+            product.wholesalePrice != null) && (
             <div>
-              <span className="text-base font-extrabold text-[#1f1126]">
-                {formatPrice(product.price, currency)}
-              </span>
-              {bsPrice && (
-                <span className="block text-[11px] font-semibold text-slate-600">
-                  {bsPrice} <span className="text-[10px] text-slate-400">(BCV)</span>
+              <div className="text-xs font-extrabold text-[#1f1126]">
+                MAYOR ·{" "}
+                {formatPrice(
+                  product.wholesaleDivisaPrice ?? product.wholesalePrice,
+                  currency
+                )}
+                <span className="text-[10px] font-normal text-slate-400 ml-1">
+                  ({product.wholesaleMinQty || 3}+)
                 </span>
+              </div>
+              {product.wholesalePrice != null && (
+                <div className="text-[11px] text-slate-500">
+                  BCV {formatPrice(product.wholesalePrice, currency)}
+                  {bsWholesale ? ` · ${bsWholesale}` : ""}
+                </div>
               )}
             </div>
+          )}
 
-            <button
-              type="button"
-              onClick={() => onQuickView(product)}
-              className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-rose-600 to-fuchsia-700 hover:brightness-110 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-            >
-              Elegir
-            </button>
+          <div>
+            <div className="text-xs font-extrabold text-[#1f1126]">
+              DETAL ·{" "}
+              {formatPrice(product.divisaPrice ?? product.price, currency)}
+            </div>
+            <div className="text-[11px] text-slate-500">
+              BCV {formatPrice(product.price, currency)}
+              {bsDetal ? ` · ${bsDetal}` : ""}
+            </div>
           </div>
+        </div>
 
-          {product.divisaPrice != null && (
-            <div className="text-[11px] font-bold text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-lg px-2 py-1 flex items-center justify-between">
-              <span>Si paga en divisas:</span>
-              <span>{formatPrice(product.divisaPrice, currency)}</span>
-            </div>
-          )}
-
-          {product.wholesalePrice != null && (
-            <div className="text-[10px] font-semibold text-fuchsia-800 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-2 py-1 flex items-center justify-between">
-              <span>De {product.wholesaleMinQty || 3} en adelante:</span>
-              <span>
-                {formatPrice(product.wholesalePrice, currency)}
-                {bsWholesale ? ` · ${bsWholesale}` : ""}
-              </span>
-            </div>
-          )}
-
-          {product.stock > 0 && product.stock <= 3 && (
-            <span className="block text-[10px] text-amber-600 font-semibold">
-              ¡Últimas {product.stock} uds!
-            </span>
-          )}
+        {/* Botones - 0 + directo en la tarjeta */}
+        <div className="flex items-center justify-between bg-rose-50/90 border border-rose-100 rounded-xl p-1">
+          <button
+            type="button"
+            onClick={onDecrement}
+            disabled={cartQty === 0}
+            className="h-8 w-8 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white flex items-center justify-center font-bold cursor-pointer"
+          >
+            <Minus className="h-4 w-4" />
+          </button>
+          <span className="text-sm font-extrabold text-[#1f1126]">
+            {cartQty}
+          </span>
+          <button
+            type="button"
+            onClick={onIncrement}
+            className="h-8 w-8 rounded-lg bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center font-bold cursor-pointer"
+          >
+            <Plus className="h-4 w-4" />
+          </button>
         </div>
       </div>
     </article>

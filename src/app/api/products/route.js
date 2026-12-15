@@ -45,6 +45,7 @@ export async function POST(request) {
     const price = data.get('price');
     const divisaPriceRaw = data.get('divisaPrice');
     const wholesalePriceRaw = data.get('wholesalePrice');
+    const wholesaleDivisaPriceRaw = data.get('wholesaleDivisaPrice');
     const wholesaleMinQtyRaw = data.get('wholesaleMinQty');
     const gender = data.get('gender') ? String(data.get('gender')).trim() : null;
     const productType = String(data.get('productType') || 'ROPA').trim();
@@ -75,6 +76,7 @@ export async function POST(request) {
         price: parseFloat(price),
         divisaPrice: divisaPriceRaw ? parseFloat(divisaPriceRaw) : null,
         wholesalePrice: wholesalePriceRaw ? parseFloat(wholesalePriceRaw) : null,
+        wholesaleDivisaPrice: wholesaleDivisaPriceRaw ? parseFloat(wholesaleDivisaPriceRaw) : null,
         wholesaleMinQty: wholesaleMinQtyRaw ? parseInt(wholesaleMinQtyRaw, 10) || 3 : 3,
         costPrice: parseFloat(costPrice) || 0,
         stock: parseInt(stock, 10) || 0,
@@ -108,6 +110,7 @@ export async function PUT(request) {
     const price = data.get('price');
     const divisaPriceRaw = data.get('divisaPrice');
     const wholesalePriceRaw = data.get('wholesalePrice');
+    const wholesaleDivisaPriceRaw = data.get('wholesaleDivisaPrice');
     const wholesaleMinQtyRaw = data.get('wholesaleMinQty');
     const gender = data.get('gender') ? String(data.get('gender')).trim() : null;
     const productType = String(data.get('productType') || 'ROPA').trim();
@@ -133,6 +136,7 @@ export async function PUT(request) {
       price: parseFloat(price),
       divisaPrice: divisaPriceRaw ? parseFloat(divisaPriceRaw) : null,
       wholesalePrice: wholesalePriceRaw ? parseFloat(wholesalePriceRaw) : null,
+      wholesaleDivisaPrice: wholesaleDivisaPriceRaw ? parseFloat(wholesaleDivisaPriceRaw) : null,
       wholesaleMinQty: wholesaleMinQtyRaw ? parseInt(wholesaleMinQtyRaw, 10) || 3 : 3,
       costPrice: parseFloat(costPrice) || 0,
       stock: parseInt(stock, 10) || 0,

@@ -27,6 +27,7 @@ const EMPTY_PRODUCT = {
   price: "",
   divisaPrice: "",
   wholesalePrice: "",
+  wholesaleDivisaPrice: "",
   wholesaleMinQty: "3",
   costPrice: "0",
   stock: "1",
@@ -259,6 +260,12 @@ export default function AdminPage() {
         fd.append("wholesalePrice", String(productForm.wholesalePrice));
         fd.append("wholesaleMinQty", String(productForm.wholesaleMinQty || "3"));
       }
+      if (productForm.wholesaleDivisaPrice) {
+        fd.append(
+          "wholesaleDivisaPrice",
+          String(productForm.wholesaleDivisaPrice)
+        );
+      }
       fd.append("costPrice", String(productForm.costPrice || "0"));
       fd.append("stock", String(productForm.stock || "0"));
       fd.append("gender", productForm.gender);
@@ -307,6 +314,8 @@ export default function AdminPage() {
       price: String(p.price),
       divisaPrice: p.divisaPrice != null ? String(p.divisaPrice) : "",
       wholesalePrice: p.wholesalePrice != null ? String(p.wholesalePrice) : "",
+      wholesaleDivisaPrice:
+        p.wholesaleDivisaPrice != null ? String(p.wholesaleDivisaPrice) : "",
       wholesaleMinQty: String(p.wholesaleMinQty || "3"),
       costPrice: String(p.costPrice ?? "0"),
       stock: String(p.stock ?? "0"),
@@ -920,10 +929,10 @@ export default function AdminPage() {
               </div>
 
               {/* Oferta Divisa & Precio al Mayor */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-emerald-900 mb-1">
-                    Oferta en Divisa ($) (Binance / Zelle / Efec.)
+                    Detal en Divisa ($)
                   </label>
                   <input
                     type="number"
@@ -935,14 +944,33 @@ export default function AdminPage() {
                         divisaPrice: e.target.value,
                       }))
                     }
-                    placeholder="Opcional, más económico"
+                    placeholder="Ej: 14.71"
+                    className="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-emerald-900 mb-1">
+                    Mayor en Divisa ($)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={productForm.wholesaleDivisaPrice}
+                    onChange={(e) =>
+                      setProductForm((p) => ({
+                        ...p,
+                        wholesaleDivisaPrice: e.target.value,
+                      }))
+                    }
+                    placeholder="Ej: 11.44"
                     className="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Precio al Mayor ($)
+                    Mayor BCV ($)
                   </label>
                   <input
                     type="number"
