@@ -197,7 +197,7 @@ export default function StorefrontPage() {
           productId: product.id,
           referenceCode:
             product.referenceCode ||
-            `REF-${String(product.id).padStart(2, "0")}`,
+            String(product.id).padStart(4, "0"),
           name: product.name,
           price: Number(product.price),
           divisaPrice:
@@ -416,7 +416,7 @@ export default function StorefrontPage() {
     const lines = cart.map((item, idx) => {
       const unitPrice = getEffectiveUnitPrice(item, payMode);
       const refCode =
-        item.referenceCode || `REF-${String(item.productId).padStart(2, "0")}`;
+        item.referenceCode || String(item.productId).padStart(4, "0");
       const refStr = `[Ref: ${refCode}] `;
       const details = [item.selectedSize, item.selectedColor]
         .filter(Boolean)
@@ -895,7 +895,7 @@ export default function StorefrontPage() {
                       <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
                         Ref:{" "}
                         {quickProduct.referenceCode ||
-                          `REF-${String(quickProduct.id).padStart(2, "0")}`}
+                          String(quickProduct.id).padStart(4, "0")}
                       </span>
                     </div>
                     <h3 className="text-xl font-bold text-[#1f1126]">
@@ -1097,7 +1097,7 @@ export default function StorefrontPage() {
                         <span className="text-[10px] font-mono text-rose-700 font-bold mr-1.5">
                           [
                           {item.referenceCode ||
-                            `REF-${String(item.productId).padStart(2, "0")}`}
+                            String(item.productId).padStart(4, "0")}
                           ]
                         </span>
                         {item.name}
@@ -1318,7 +1318,7 @@ function ProductCard({
           <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
             <span className="text-rose-600 font-mono">
               {product.referenceCode ||
-                `REF-${String(product.id).padStart(2, "0")}`}
+                String(product.id).padStart(4, "0")}
             </span>
             <span className="text-slate-400 font-medium">
               {product.brand?.name} · {product.category?.name}

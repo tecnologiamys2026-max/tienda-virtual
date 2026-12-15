@@ -570,6 +570,15 @@ export default function AdminPage() {
     return sizes.filter((s) => s.type === productForm.measurementType);
   }, [sizes, productForm.measurementType]);
 
+  const nextAutoReference = useMemo(() => {
+    let maxNum = 0;
+    for (const p of products) {
+      const n = parseInt(p.referenceCode || "0", 10);
+      if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+    }
+    return String(Math.max(maxNum, products.length) + 1).padStart(4, "0");
+  }, [products]);
+
   const filteredAdminProducts = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
     if (!q) return products;
@@ -742,19 +751,19 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">
-                    Referencia (auto si queda vacío)
+                    Referencia (automática)
                   </label>
                   <input
                     type="text"
-                    value={productForm.referenceCode}
-                    onChange={(e) =>
-                      setProductForm((p) => ({
-                        ...p,
-                        referenceCode: e.target.value,
-                      }))
+                    readOnly
+                    disabled
+                    value={
+                      productForm.id
+                        ? productForm.referenceCode ||
+                          String(productForm.id).padStart(4, "0")
+                        : nextAutoReference
                     }
-                    placeholder="Automática (ej: REF-01)"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 font-mono font-semibold text-sm cursor-not-allowed"
                   />
                 </div>
 
@@ -1649,7 +1658,7 @@ export default function AdminPage() {
                         {(o.items || []).map((it) => {
                           const itemRef =
                             it.product?.referenceCode ||
-                            `REF-${String(it.productId).padStart(2, "0")}`;
+                            String(it.productId).padStart(4, "0");
                           return (
                             <div key={it.id}>
                               • <span className="font-mono font-semibold">[{itemRef}]</span>{" "}

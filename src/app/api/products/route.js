@@ -29,6 +29,30 @@ export async function GET() {
       include: { brand: true, category: true, sizes: true, colors: true },
       orderBy: { createdAt: 'desc' },
     });
+
+    // Asignar referencia automática de 4 dígitos (0001, 0002...) a productos existentes que aún no la tengan
+    const missingRef = products.filter((p) => !p.referenceCode);
+    if (missingRef.length > 0) {
+      const chronological = [...products].sort((a, b) => a.id - b.id);
+      let nextNum = 1;
+      for (const p of chronological) {
+        if (!p.referenceCode) {
+          const code = String(nextNum).padStart(4, '0');
+          await prisma.product.update({
+            where: { id: p.id },
+            data: { referenceCode: code },
+          });
+          p.referenceCode = code;
+        }
+        const parsed = parseInt(p.referenceCode, 10);
+        if (!Number.isNaN(parsed) && parsed >= nextNum) {
+          nextNum = parsed + 1;
+        } else {
+          nextNum++;
+        }
+      }
+    }
+
     return NextResponse.json(products);
   } catch (error) {
     return NextResponse.json({ error: 'Error al obtener productos' }, { status: 500 });
@@ -68,9 +92,21 @@ export async function POST(request) {
       imageUrl = await uploadImage(file);
     }
 
+    const existingProducts = await prisma.product.findMany({
+      select: { referenceCode: true },
+    });
+    let maxRefNum = 0;
+    for (const p of existingProducts) {
+      const n = parseInt(p.referenceCode || '0', 10);
+      if (!Number.isNaN(n) && n > maxRefNum) maxRefNum = n;
+    }
+    const nextReferenceCode = String(
+      Math.max(maxRefNum, existingProducts.length) + 1
+    ).padStart(4, '0');
+
     const newProduct = await prisma.product.create({
       data: {
-        referenceCode,
+        referenceCode: nextReferenceCode,
         name,
         description,
         price: parseFloat(price),
@@ -92,16 +128,6 @@ export async function POST(request) {
       },
       include: { brand: true, category: true, sizes: true, colors: true },
     });
-
-    if (!newProduct.referenceCode) {
-      const autoRef = `REF-${String(newProduct.id).padStart(2, '0')}`;
-      const updatedWithRef = await prisma.product.update({
-        where: { id: newProduct.id },
-        data: { referenceCode: autoRef },
-        include: { brand: true, category: true, sizes: true, colors: true },
-      });
-      return NextResponse.json(updatedWithRef, { status: 201 });
-    }
 
     return NextResponse.json(newProduct, { status: 201 });
   } catch (error) {
@@ -140,7 +166,7 @@ export async function PUT(request) {
     const colorIds = parseIdList(data, 'colorIds', 'colors');
 
     const updateData = {
-      referenceCode: referenceCode || `REF-${String(id).padStart(2, '0')}`,
+      referenceCode: referenceCode || String(id).padStart(4, '0'),
       name,
       description,
       price: parseFloat(price),
