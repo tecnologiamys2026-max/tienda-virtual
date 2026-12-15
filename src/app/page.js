@@ -23,17 +23,6 @@ function formatPrice(amount, currency = "USD") {
   return `${symbol}${num.toFixed(2)}`;
 }
 
-function formatBs(usdAmount, bcvRate) {
-  const rate = Number(bcvRate || 0);
-  const usd = Number(usdAmount || 0);
-  if (!rate || Number.isNaN(usd)) return null;
-  const bs = usd * rate;
-  return `Bs. ${bs.toLocaleString("es-VE", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
-}
-
 function getEffectiveUnitPrice(item, paymentChoice = "BS_BCV") {
   const base = Number(item.price || 0);
   const minQty = Number(item.wholesaleMinQty || 3);
@@ -435,11 +424,9 @@ export default function StorefrontPage() {
       )}`;
     });
 
-    const bsTotalStr = formatBs(cartTotal, settings.bcvRate);
-    const totalLine =
-      !isDivisaPayment && bsTotalStr
-        ? `*Total:* ${formatPrice(cartTotal, settings.currency)} (${bsTotalStr} a tasa BCV ${settings.bcvRate})`
-        : `*Total en Divisa:* ${formatPrice(cartTotal, settings.currency)}`;
+    const totalLine = isDivisaPayment
+      ? `*Total en Divisa:* ${formatPrice(cartTotal, settings.currency)}`
+      : `*Total BCV:* ${formatPrice(cartTotal, settings.currency)}`;
 
     const headerLine = orderNumber
       ? `Hola *${settings.storeName}*, quiero realizar el pedido *#${orderNumber}*:`
@@ -573,27 +560,22 @@ export default function StorefrontPage() {
 
       {/* Search & General Filters */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 bg-white">
-        {/* Tasa BCV & Métodos de Pago */}
+        {/* Métodos de Pago */}
         <section className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-white to-rose-50 border border-emerald-200/80 rounded-2xl px-4 py-3 shadow-sm">
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white font-bold">
-              Tasa BCV: 1 USD = {settings.bcvRate || "—"} Bs
-            </span>
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-semibold text-slate-600">Pagos:</span>
-              {(settings.paymentMethods || "")
-                .split(",")
-                .map((m) => m.trim())
-                .filter(Boolean)
-                .map((method) => (
-                  <span
-                    key={method}
-                    className="px-2 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700"
-                  >
-                    {method}
-                  </span>
-                ))}
-            </div>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="font-bold text-emerald-700">Métodos de Pago:</span>
+            {(settings.paymentMethods || "")
+              .split(",")
+              .map((m) => m.trim())
+              .filter(Boolean)
+              .map((method) => (
+                <span
+                  key={method}
+                  className="px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[11px] font-medium text-slate-700"
+                >
+                  {method}
+                </span>
+              ))}
           </div>
         </section>
 
@@ -776,7 +758,6 @@ export default function StorefrontPage() {
                         product={product}
                         isFav={favorites.includes(product.id)}
                         currency={settings.currency}
-                        bcvRate={settings.bcvRate}
                         measureLabel={measureLabelFor(product)}
                         cartQty={getProductCartQty(product.id)}
                         onIncrement={() => handleCardIncrement(product)}
@@ -865,7 +846,6 @@ export default function StorefrontPage() {
                         product={product}
                         isFav={favorites.includes(product.id)}
                         currency={settings.currency}
-                        bcvRate={settings.bcvRate}
                         measureLabel={measureLabelFor(product)}
                         cartQty={getProductCartQty(product.id)}
                         onIncrement={() => handleCardIncrement(product)}
@@ -928,51 +908,51 @@ export default function StorefrontPage() {
                 </div>
 
                 <div className="space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-600">
-                      Precio ($ / Bs BCV):
-                    </span>
-                    <div className="text-right">
-                      <span className="text-xl font-extrabold text-rose-700">
-                        {formatPrice(quickProduct.price, settings.currency)}
-                      </span>
-                      {formatBs(quickProduct.price, settings.bcvRate) && (
-                        <span className="block text-xs font-bold text-slate-700">
-                          En Bs (BCV):{" "}
-                          {formatBs(quickProduct.price, settings.bcvRate)}
+                  {(quickProduct.divisaPrice != null ||
+                    quickProduct.wholesaleDivisaPrice != null) && (
+                    <div className="text-[11px] font-extrabold text-emerald-600 uppercase tracking-wider">
+                      PROMO DIVISAS
+                    </div>
+                  )}
+
+                  {(quickProduct.wholesaleDivisaPrice != null ||
+                    quickProduct.wholesalePrice != null) && (
+                    <div>
+                      <div className="text-sm font-extrabold text-[#1f1126]">
+                        MAYOR ·{" "}
+                        {formatPrice(
+                          quickProduct.wholesaleDivisaPrice ??
+                            quickProduct.wholesalePrice,
+                          settings.currency
+                        )}{" "}
+                        <span className="text-[11px] font-normal text-slate-500">
+                          ({quickProduct.wholesaleMinQty || 3}+ uds)
                         </span>
+                      </div>
+                      {quickProduct.wholesalePrice != null && (
+                        <div className="text-xs text-slate-500 font-medium">
+                          BCV{" "}
+                          {formatPrice(
+                            quickProduct.wholesalePrice,
+                            settings.currency
+                          )}
+                        </div>
                       )}
                     </div>
+                  )}
+
+                  <div>
+                    <div className="text-sm font-extrabold text-[#1f1126]">
+                      DETAL ·{" "}
+                      {formatPrice(
+                        quickProduct.divisaPrice ?? quickProduct.price,
+                        settings.currency
+                      )}
+                    </div>
+                    <div className="text-xs text-slate-500 font-medium">
+                      BCV {formatPrice(quickProduct.price, settings.currency)}
+                    </div>
                   </div>
-
-                  {quickProduct.divisaPrice != null && (
-                    <div className="flex items-center justify-between text-xs bg-emerald-100/80 text-emerald-900 px-2.5 py-1 rounded-lg font-bold">
-                      <span>Si paga en divisas:</span>
-                      <span>
-                        {formatPrice(quickProduct.divisaPrice, settings.currency)}
-                      </span>
-                    </div>
-                  )}
-
-                  {quickProduct.wholesalePrice != null && (
-                    <div className="flex items-center justify-between text-xs bg-fuchsia-50 text-fuchsia-900 px-2.5 py-1 rounded-lg font-semibold">
-                      <span>
-                        De {quickProduct.wholesaleMinQty || 3} en adelante:
-                      </span>
-                      <span>
-                        {formatPrice(
-                          quickProduct.wholesalePrice,
-                          settings.currency
-                        )}
-                        {formatBs(quickProduct.wholesalePrice, settings.bcvRate)
-                          ? ` · ${formatBs(
-                              quickProduct.wholesalePrice,
-                              settings.bcvRate
-                            )}`
-                          : ""}
-                      </span>
-                    </div>
-                  )}
                 </div>
 
                 {quickProduct.description && (
@@ -1195,17 +1175,17 @@ export default function StorefrontPage() {
                     onChange={(e) => setCheckoutPayment(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-medium"
                   >
-                    <option value="Pago Móvil (Bs BCV)">
-                      Pago Móvil / Transferencia (Bs a tasa BCV)
+                    <option value="Pago Móvil (Tasa BCV)">
+                      Pago Móvil / Transferencia (Tasa BCV)
                     </option>
                     <option value="Binance USDT (Divisa)">
-                      Binance USDT (Aplica Oferta Divisa)
+                      Binance USDT (Promo Divisa)
                     </option>
                     <option value="Zelle (Divisa)">
-                      Zelle (Aplica Oferta Divisa)
+                      Zelle (Promo Divisa)
                     </option>
                     <option value="Divisas en Efectivo">
-                      Divisas en Efectivo (Aplica Oferta Divisa)
+                      Divisas en Efectivo (Promo Divisa)
                     </option>
                   </select>
                 </div>
@@ -1217,12 +1197,6 @@ export default function StorefrontPage() {
                       {formatPrice(cartTotal, settings.currency)}
                     </span>
                   </div>
-                  {!isDivisaPayment && formatBs(cartTotal, settings.bcvRate) && (
-                    <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
-                      <span>Equivalente BCV ({settings.bcvRate}):</span>
-                      <span>{formatBs(cartTotal, settings.bcvRate)}</span>
-                    </div>
-                  )}
                   {!isDivisaPayment && cartDivisaTotal < cartTotal && (
                     <div className="text-[11px] text-emerald-700 font-semibold pt-0.5">
                       Pagando en Divisa (Binance/Zelle/Efec.):{" "}
@@ -1255,9 +1229,6 @@ export default function StorefrontPage() {
             </div>
             <div className="text-[11px] text-rose-100">
               {cartCount} {cartCount === 1 ? "artículo" : "artículos"}
-              {formatBs(cartTotal, settings.bcvRate)
-                ? ` · ${formatBs(cartTotal, settings.bcvRate)}`
-                : ""}
             </div>
           </div>
 
@@ -1278,7 +1249,6 @@ function ProductCard({
   product,
   isFav,
   currency,
-  bcvRate,
   measureLabel,
   cartQty,
   onIncrement,
@@ -1286,11 +1256,6 @@ function ProductCard({
   onToggleFavorite,
   onQuickView,
 }) {
-  const bsDetal = formatBs(product.price, bcvRate);
-  const bsWholesale =
-    product.wholesalePrice != null
-      ? formatBs(product.wholesalePrice, bcvRate)
-      : null;
   const hasPromoDivisa =
     product.divisaPrice != null || product.wholesaleDivisaPrice != null;
 
@@ -1419,7 +1384,6 @@ function ProductCard({
               {product.wholesalePrice != null && (
                 <div className="text-[11px] text-slate-500">
                   BCV {formatPrice(product.wholesalePrice, currency)}
-                  {bsWholesale ? ` · ${bsWholesale}` : ""}
                 </div>
               )}
             </div>
@@ -1432,7 +1396,6 @@ function ProductCard({
             </div>
             <div className="text-[11px] text-slate-500">
               BCV {formatPrice(product.price, currency)}
-              {bsDetal ? ` · ${bsDetal}` : ""}
             </div>
           </div>
         </div>
