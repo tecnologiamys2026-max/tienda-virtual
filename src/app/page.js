@@ -77,7 +77,6 @@ export default function StorefrontPage() {
   const [sendingOrder, setSendingOrder] = useState(false);
   const [favorites, setFavorites] = useState([]);
   const [onlyFavorites, setOnlyFavorites] = useState(false);
-  const [onlyDivisaOffers, setOnlyDivisaOffers] = useState(false);
 
   // Filtros
   const [searchQuery, setSearchQuery] = useState("");
@@ -273,7 +272,6 @@ export default function StorefrontPage() {
     return (p) => {
       if (!p.isAvailable) return false;
       if (onlyFavorites && !favorites.includes(p.id)) return false;
-      if (onlyDivisaOffers && p.divisaPrice == null) return false;
       if (selectedCategory !== "Todas" && p.category?.name !== selectedCategory) return false;
       if (selectedBrand !== "Todas" && p.brand?.name !== selectedBrand) return false;
       if (selectedGender !== "Todos" && p.gender !== selectedGender) return false;
@@ -289,7 +287,6 @@ export default function StorefrontPage() {
   }, [
     searchQuery,
     onlyFavorites,
-    onlyDivisaOffers,
     favorites,
     selectedCategory,
     selectedBrand,
@@ -527,7 +524,7 @@ export default function StorefrontPage() {
 
       {/* Search & General Filters */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-5 bg-white">
-        {/* Tasa BCV, Métodos de Pago & Ofertas Divisa */}
+        {/* Tasa BCV & Métodos de Pago */}
         <section className="flex flex-wrap items-center justify-between gap-3 bg-gradient-to-r from-emerald-50 via-white to-rose-50 border border-emerald-200/80 rounded-2xl px-4 py-3 shadow-sm">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-600 text-white font-bold">
@@ -549,20 +546,6 @@ export default function StorefrontPage() {
                 ))}
             </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setOnlyDivisaOffers((v) => !v)}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              onlyDivisaOffers
-                ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
-                : "bg-white text-emerald-800 border-emerald-300 hover:bg-emerald-50"
-            }`}
-          >
-            {onlyDivisaOffers
-              ? "✓ Mostrando Ofertas en Divisa"
-              : "Ver Ofertas en Divisa ($)"}
-          </button>
         </section>
 
         <section className="bg-[#fdfbfc] border border-rose-200/80 rounded-2xl p-4 shadow-sm">
