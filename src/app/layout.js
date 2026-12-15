@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Tienda Virtual · Moda, Ropa & Perfumería",
+  title: "EMESHOP · Moda, Belleza & Perfumería",
   description:
-    "Catálogo en línea de ropa y perfumería. Elige tu talla o tamaño, arma tu carrito y haz tu pedido por WhatsApp.",
+    "Catálogo en línea de ropa, maquillaje, carteras, accesorios y perfumería. Elige tu talla o tamaño y haz tu pedido por WhatsApp.",
 };
 
 export default function RootLayout({ children }) {

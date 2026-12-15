@@ -1,8 +1,8 @@
 import prisma from '@/lib/prisma';
 
 const DEFAULT_SETTINGS = {
-  storeName: 'Tienda Virtual',
-  storeSubtitle: 'Moda, Ropa & Perfumería Exclusiva',
+  storeName: 'EMESHOP',
+  storeSubtitle: 'Ropa, Belleza, Carteras & Perfumería',
   currency: 'USD',
   whatsapp: '',
   adminPassword: 'admin123',
