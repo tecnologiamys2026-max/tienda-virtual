@@ -297,21 +297,21 @@ export default function StorefrontPage() {
       : "Medida";
 
   return (
-    <div className="min-h-screen bg-[#faf7f9] text-[#1f1126]">
+    <div className="min-h-screen bg-[#0c0a0e] text-[#faf7f2]">
       <Toaster position="top-center" />
 
       {/* Header */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-rose-100">
+      <header className="sticky top-0 z-30 bg-[#0c0c0c]/95 backdrop-blur border-b border-[#d4af37]/30 shadow-lg shadow-black/40">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-rose-600 via-fuchsia-600 to-amber-500 text-white flex items-center justify-center shadow-sm">
+            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-[#d4af37] via-[#f9e295] to-[#b89225] text-[#0c0c0c] flex items-center justify-center shadow-[0_0_20px_rgba(212,175,55,0.35)]">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-[#1f1126]">
+              <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white">
                 {settings.storeName}
               </h1>
-              <p className="text-xs text-slate-500">{settings.storeSubtitle}</p>
+              <p className="text-xs text-[#d4af37]">{settings.storeSubtitle}</p>
             </div>
           </div>
 
@@ -321,13 +321,13 @@ export default function StorefrontPage() {
               onClick={() => setOnlyFavorites((v) => !v)}
               className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium border transition cursor-pointer ${
                 onlyFavorites
-                  ? "bg-rose-50 border-rose-300 text-rose-700"
-                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  ? "bg-rose-600/20 border-rose-500 text-rose-200"
+                  : "bg-[#1a1620] border-[#d4af37]/30 text-slate-200 hover:border-[#d4af37]"
               }`}
             >
               <Heart
                 className={`h-4 w-4 ${
-                  onlyFavorites ? "fill-rose-500 text-rose-500" : ""
+                  onlyFavorites ? "fill-rose-500 text-rose-500" : "text-[#d4af37]"
                 }`}
               />
               Favoritos ({favorites.length})
@@ -336,17 +336,17 @@ export default function StorefrontPage() {
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#1f1126] hover:bg-[#331d3f] text-white text-xs font-medium shadow-sm transition cursor-pointer"
+              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f1cf5b] to-[#b89225] hover:brightness-110 text-[#0c0c0c] text-xs font-bold shadow-[0_4px_20px_rgba(212,175,55,0.3)] transition cursor-pointer"
             >
-              <ShoppingBag className="h-4 w-4 text-amber-300" />
+              <ShoppingBag className="h-4 w-4" />
               Carrito ({cartCount})
             </button>
 
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-[#d4af37]/30 bg-[#1a1620] hover:border-[#d4af37] text-xs font-medium text-slate-200 transition"
             >
-              <UserCog className="h-4 w-4 text-fuchsia-600" />
+              <UserCog className="h-4 w-4 text-[#d4af37]" />
               Admin
             </Link>
           </div>
@@ -354,22 +354,22 @@ export default function StorefrontPage() {
       </header>
 
       {/* Hero Banner */}
-      <section className="bg-gradient-to-r from-[#26112e] via-[#581642] to-[#831843] text-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider font-semibold px-3 py-1 rounded-full bg-white/10 text-amber-200 border border-white/15">
-              Ropa & Perfumería en un solo lugar
+      <section className="bg-gradient-to-r from-[#0c0c0c] via-[#3b0b26] to-[#1a0d1d] border-b border-[#d4af37]/25 text-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-9 sm:py-11 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+          <div className="space-y-2.5 max-w-xl">
+            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-[#d4af37]/15 text-[#f9e295] border border-[#d4af37]/40">
+              Colección Exclusiva · Ropa & Perfumería
             </span>
-            <h2 className="text-2xl sm:text-3xl font-bold leading-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               {settings.storeName}
             </h2>
-            <p className="text-sm text-rose-100/85">
+            <p className="text-sm text-slate-300">
               Explora nuestras colecciones de ropa por talla y color, y fragancias
               exclusivas por tamaño (ml). Haz tu pedido directo por WhatsApp.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2.5">
             {[
               { id: "TODOS", label: "Ver Todo" },
               { id: "ROPA", label: "Ropa & Moda" },
@@ -379,10 +379,10 @@ export default function StorefrontPage() {
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedType(item.id)}
-                className={`px-4 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                className={`px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
                   selectedType === item.id
-                    ? "bg-amber-400 text-[#1f1126] shadow"
-                    : "bg-white/10 hover:bg-white/20 text-white border border-white/15"
+                    ? "bg-gradient-to-r from-[#d4af37] via-[#f9e295] to-[#b89225] text-[#0c0c0c] shadow-[0_4px_20px_rgba(212,175,55,0.35)]"
+                    : "bg-white/10 hover:bg-white/20 text-white border border-[#d4af37]/30"
                 }`}
               >
                 {item.label}
@@ -394,23 +394,23 @@ export default function StorefrontPage() {
 
       {/* Search & General Filters */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <section className="bg-white border border-rose-100 rounded-2xl p-4 shadow-sm">
+        <section className="bg-[#16131a] border border-[#d4af37]/25 rounded-2xl p-4 shadow-xl">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-6 relative">
-              <Search className="h-4 w-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#d4af37] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Buscar prenda, perfume, cosmético, marca..."
-                className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-fuchsia-500"
+                className="w-full pl-9 pr-3 py-2 rounded-xl bg-[#0e0c11] border border-slate-700 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#d4af37]"
               />
             </div>
 
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white"
+              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-700 text-xs text-slate-100 bg-[#0e0c11] focus:border-[#d4af37]"
             >
               <option value="Todas">Categoría: Todas</option>
               {categories.map((c) => (
@@ -423,7 +423,7 @@ export default function StorefrontPage() {
             <select
               value={selectedBrand}
               onChange={(e) => setSelectedBrand(e.target.value)}
-              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white"
+              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-700 text-xs text-slate-100 bg-[#0e0c11] focus:border-[#d4af37]"
             >
               <option value="Todas">Marca: Todas</option>
               {brands.map((b) => (
@@ -436,7 +436,7 @@ export default function StorefrontPage() {
             <select
               value={selectedGender}
               onChange={(e) => setSelectedGender(e.target.value)}
-              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700 bg-white"
+              className="md:col-span-2 px-3 py-2 rounded-xl border border-slate-700 text-xs text-slate-100 bg-[#0e0c11] focus:border-[#d4af37]"
             >
               <option value="Todos">Género: Todos</option>
               <option value="Dama">Dama</option>
@@ -448,7 +448,7 @@ export default function StorefrontPage() {
 
         {/* Product Sections */}
         {loading ? (
-          <div className="py-20 text-center text-sm text-slate-500">
+          <div className="py-20 text-center text-sm text-slate-400">
             Cargando catálogo...
           </div>
         ) : (
@@ -461,17 +461,17 @@ export default function StorefrontPage() {
           >
             {/* SECCIÓN ROPA & MODA */}
             {(selectedType === "TODOS" || selectedType === "ROPA") && (
-              <section className="bg-white border border-rose-100 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-100 pb-3">
+              <section className="bg-[#16131a] border border-rose-500/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rose-500/20 pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-9 w-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center">
+                    <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-rose-600 to-fuchsia-700 text-white flex items-center justify-center shadow">
                       <Shirt className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-base font-bold text-[#1f1126]">
+                      <h2 className="text-base font-bold text-white">
                         Ropa & Moda ({ropaProducts.length})
                       </h2>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-rose-300/80">
                         Filtra por talla y color
                       </p>
                     </div>
@@ -481,7 +481,7 @@ export default function StorefrontPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedType("ROPA")}
-                      className="text-xs font-semibold text-fuchsia-700 hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#f1cf5b] hover:underline cursor-pointer"
                     >
                       Expandir solo Ropa →
                     </button>
@@ -489,15 +489,15 @@ export default function StorefrontPage() {
                 </div>
 
                 {/* Filtros propios de Ropa: Talla y Colores */}
-                <div className="space-y-2.5 bg-rose-50/50 border border-rose-100 rounded-xl p-3">
+                <div className="space-y-2.5 bg-[#0e0c11] border border-rose-500/20 rounded-xl p-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-medium text-slate-600">
+                    <span className="text-xs font-medium text-slate-300">
                       Talla:
                     </span>
                     <select
                       value={selectedRopaSize}
                       onChange={(e) => setSelectedRopaSize(e.target.value)}
-                      className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white"
+                      className="px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-white bg-[#16131a]"
                     >
                       <option value="Todas">Todas</option>
                       {tallaOptions.map((s) => (
@@ -510,16 +510,16 @@ export default function StorefrontPage() {
 
                   {colors.length > 0 && (
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-xs font-medium text-slate-600 mr-1">
+                      <span className="text-xs font-medium text-slate-300 mr-1">
                         Color:
                       </span>
                       <button
                         type="button"
                         onClick={() => setSelectedRopaColor("Todos")}
-                        className={`px-2.5 py-1 rounded-full text-[11px] border cursor-pointer ${
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
                           selectedRopaColor === "Todos"
-                            ? "bg-[#1f1126] text-white border-[#1f1126]"
-                            : "bg-white text-slate-600 border-slate-200"
+                            ? "bg-[#d4af37] text-[#0c0c0c] border-[#d4af37]"
+                            : "bg-[#16131a] text-slate-300 border-slate-700"
                         }`}
                       >
                         Todos
@@ -529,14 +529,14 @@ export default function StorefrontPage() {
                           key={c.id}
                           type="button"
                           onClick={() => setSelectedRopaColor(c.name)}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] border cursor-pointer ${
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border cursor-pointer ${
                             selectedRopaColor === c.name
-                              ? "bg-[#1f1126] text-white border-[#1f1126]"
-                              : "bg-white text-slate-700 border-slate-200"
+                              ? "bg-[#d4af37] text-[#0c0c0c] border-[#d4af37]"
+                              : "bg-[#16131a] text-slate-200 border-slate-700"
                           }`}
                         >
                           <span
-                            className="h-2.5 w-2.5 rounded-full border border-black/20"
+                            className="h-2.5 w-2.5 rounded-full border border-white/30"
                             style={{ backgroundColor: c.hexCode || "#000" }}
                           />
                           {c.name}
@@ -548,13 +548,13 @@ export default function StorefrontPage() {
 
                 {ropaProducts.length === 0 ? (
                   <div className="py-10 text-center space-y-1.5">
-                    <Shirt className="h-7 w-7 text-rose-300 mx-auto" />
-                    <p className="text-xs font-medium text-slate-600">
+                    <Shirt className="h-7 w-7 text-rose-400/50 mx-auto" />
+                    <p className="text-xs font-medium text-slate-300">
                       No hay prendas disponibles con estos filtros.
                     </p>
                     <p className="text-[11px] text-slate-400">
                       Crea prendas en{" "}
-                      <Link href="/admin" className="text-fuchsia-600 underline">
+                      <Link href="/admin" className="text-[#f1cf5b] underline">
                         /admin
                       </Link>
                     </p>
@@ -585,17 +585,17 @@ export default function StorefrontPage() {
 
             {/* SECCIÓN PERFUMERÍA & COSMÉTICOS */}
             {(selectedType === "TODOS" || selectedType === "PERFUME") && (
-              <section className="bg-white border border-purple-100 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-purple-100 pb-3">
+              <section className="bg-[#16131a] border border-[#d4af37]/30 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4af37]/20 pb-3">
                   <div className="flex items-center gap-2.5">
-                    <div className="h-9 w-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
+                    <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#d4af37] to-[#b89225] text-[#0c0c0c] flex items-center justify-center shadow">
                       <Sparkles className="h-4 w-4" />
                     </div>
                     <div>
-                      <h2 className="text-base font-bold text-[#1f1126]">
+                      <h2 className="text-base font-bold text-white">
                         Perfumería & Cosméticos ({perfumeProducts.length})
                       </h2>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-[#f1cf5b]/80">
                         Filtra por presentación / tamaño (ml)
                       </p>
                     </div>
@@ -605,7 +605,7 @@ export default function StorefrontPage() {
                     <button
                       type="button"
                       onClick={() => setSelectedType("PERFUME")}
-                      className="text-xs font-semibold text-purple-700 hover:underline cursor-pointer"
+                      className="text-xs font-semibold text-[#f1cf5b] hover:underline cursor-pointer"
                     >
                       Expandir solo Perfumería →
                     </button>
@@ -613,14 +613,14 @@ export default function StorefrontPage() {
                 </div>
 
                 {/* Filtro propio de Perfumería & Cosméticos: Tamaño (ml) */}
-                <div className="flex flex-wrap items-center gap-2 bg-purple-50/50 border border-purple-100 rounded-xl p-3">
-                  <span className="text-xs font-medium text-slate-600">
+                <div className="flex flex-wrap items-center gap-2 bg-[#0e0c11] border border-[#d4af37]/20 rounded-xl p-3">
+                  <span className="text-xs font-medium text-slate-300">
                     Tamaño (ml):
                   </span>
                   <select
                     value={selectedPerfumeSize}
                     onChange={(e) => setSelectedPerfumeSize(e.target.value)}
-                    className="px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white"
+                    className="px-2.5 py-1 rounded-lg border border-slate-700 text-xs text-white bg-[#16131a]"
                   >
                     <option value="Todas">Todos</option>
                     {tamanoOptions.map((s) => (
@@ -633,13 +633,13 @@ export default function StorefrontPage() {
 
                 {perfumeProducts.length === 0 ? (
                   <div className="py-10 text-center space-y-1.5">
-                    <Sparkles className="h-7 w-7 text-purple-300 mx-auto" />
-                    <p className="text-xs font-medium text-slate-600">
+                    <Sparkles className="h-7 w-7 text-[#d4af37]/50 mx-auto" />
+                    <p className="text-xs font-medium text-slate-300">
                       No hay perfumes o cosméticos disponibles con estos filtros.
                     </p>
                     <p className="text-[11px] text-slate-400">
                       Crea perfumes o cosméticos en{" "}
-                      <Link href="/admin" className="text-fuchsia-600 underline">
+                      <Link href="/admin" className="text-[#f1cf5b] underline">
                         /admin
                       </Link>
                     </p>
@@ -930,10 +930,10 @@ function ProductCard({
   onQuickView,
 }) {
   return (
-    <article className="bg-white border border-rose-100 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+    <article className="bg-[#1e1a24] border border-[#d4af37]/25 hover:border-[#d4af37]/75 rounded-2xl overflow-hidden shadow-lg hover:shadow-[0_8px_30px_rgba(212,175,55,0.18)] transition flex flex-col">
       <div
         onClick={() => onQuickView(product)}
-        className="relative aspect-[4/3] bg-rose-50/60 overflow-hidden cursor-pointer group"
+        className="relative aspect-[4/3] bg-[#120f16] overflow-hidden cursor-pointer group"
       >
         {product.imageUrl ? (
           <img
@@ -942,13 +942,13 @@ function ProductCard({
             className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
           />
         ) : (
-          <div className="w-full h-full flex items-center justify-center text-rose-300 text-xs">
+          <div className="w-full h-full flex items-center justify-center text-slate-500 text-xs">
             Sin foto
           </div>
         )}
 
         <div className="absolute top-2.5 left-2.5 flex gap-1.5">
-          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/90 text-[#1f1126] shadow-sm">
+          <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-[#0c0c0c]/85 text-[#f9e295] border border-[#d4af37]/40 shadow-sm">
             {product.productType === "PERFUME"
               ? "Perfume"
               : product.productType === "ROPA"
@@ -956,7 +956,7 @@ function ProductCard({
               : "Cosmético"}
           </span>
           {product.gender && (
-            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#1f1126]/80 text-white">
+            <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-600/90 text-white">
               {product.gender}
             </span>
           )}
@@ -968,11 +968,11 @@ function ProductCard({
             e.stopPropagation();
             onToggleFavorite(product.id);
           }}
-          className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-white/90 flex items-center justify-center shadow-sm cursor-pointer"
+          className="absolute top-2.5 right-2.5 h-8 w-8 rounded-full bg-[#0c0c0c]/80 border border-white/15 flex items-center justify-center shadow-sm cursor-pointer"
         >
           <Heart
             className={`h-4 w-4 ${
-              isFav ? "fill-rose-500 text-rose-500" : "text-slate-500"
+              isFav ? "fill-rose-500 text-rose-500" : "text-slate-300"
             }`}
           />
         </button>
@@ -980,18 +980,18 @@ function ProductCard({
 
       <div className="p-3.5 flex-1 flex flex-col justify-between space-y-2.5">
         <div className="space-y-1">
-          <div className="flex items-center justify-between text-[11px] text-slate-500">
+          <div className="flex items-center justify-between text-[11px] text-[#d4af37]/90 font-medium">
             <span>{product.brand?.name}</span>
-            <span>{product.category?.name}</span>
+            <span className="text-slate-400">{product.category?.name}</span>
           </div>
           <h3
             onClick={() => onQuickView(product)}
-            className="font-semibold text-sm text-[#1f1126] line-clamp-1 cursor-pointer hover:text-fuchsia-700"
+            className="font-semibold text-sm text-white line-clamp-1 cursor-pointer hover:text-[#f9e295]"
           >
             {product.name}
           </h3>
           {product.description && (
-            <p className="text-xs text-slate-500 line-clamp-2">
+            <p className="text-xs text-slate-400 line-clamp-2">
               {product.description}
             </p>
           )}
@@ -1006,7 +1006,7 @@ function ProductCard({
               {product.sizes.slice(0, 5).map((s) => (
                 <span
                   key={s.id}
-                  className="text-[10px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-800 border border-rose-200/70 font-medium"
+                  className="text-[10px] px-1.5 py-0.5 rounded bg-[#d4af37]/15 text-[#f9e295] border border-[#d4af37]/30 font-semibold"
                 >
                   {s.name}
                 </span>
@@ -1021,7 +1021,7 @@ function ProductCard({
                 <span
                   key={c.id}
                   title={c.name}
-                  className="h-3 w-3 rounded-full border border-black/20"
+                  className="h-3 w-3 rounded-full border border-white/30"
                   style={{ backgroundColor: c.hexCode || "#000" }}
                 />
               ))}
@@ -1029,13 +1029,13 @@ function ProductCard({
           )}
         </div>
 
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-2">
           <div>
-            <span className="text-base font-bold text-[#1f1126]">
+            <span className="text-base font-extrabold text-[#f1cf5b]">
               {formatPrice(product.price, currency)}
             </span>
             {product.stock > 0 && product.stock <= 3 && (
-              <span className="block text-[10px] text-amber-600 font-medium">
+              <span className="block text-[10px] text-rose-400 font-medium">
                 ¡Últimas {product.stock} uds!
               </span>
             )}
@@ -1044,7 +1044,7 @@ function ProductCard({
           <button
             type="button"
             onClick={() => onQuickView(product)}
-            className="px-3 py-1.5 rounded-xl bg-[#1f1126] hover:bg-fuchsia-800 text-white text-xs font-medium transition cursor-pointer"
+            className="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#b89225] hover:brightness-110 text-[#0c0c0c] text-xs font-bold shadow transition cursor-pointer"
           >
             Elegir
           </button>
