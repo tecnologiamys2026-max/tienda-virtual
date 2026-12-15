@@ -910,7 +910,7 @@ export default function StorefrontPage() {
                 <div className="space-y-1.5 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
                   {(quickProduct.divisaPrice != null ||
                     quickProduct.wholesaleDivisaPrice != null) && (
-                    <div className="text-[11px] font-extrabold text-emerald-600 uppercase tracking-wider">
+                    <div className="text-xs sm:text-[13px] font-extrabold text-emerald-600 uppercase tracking-wide">
                       PROMO DIVISAS
                     </div>
                   )}
@@ -918,7 +918,7 @@ export default function StorefrontPage() {
                   {(quickProduct.wholesaleDivisaPrice != null ||
                     quickProduct.wholesalePrice != null) && (
                     <div>
-                      <div className="text-sm font-extrabold text-[#1f1126]">
+                      <div className="text-sm font-extrabold text-emerald-700">
                         MAYOR ·{" "}
                         {formatPrice(
                           quickProduct.wholesaleDivisaPrice ??
@@ -942,7 +942,7 @@ export default function StorefrontPage() {
                   )}
 
                   <div>
-                    <div className="text-sm font-extrabold text-[#1f1126]">
+                    <div className="text-sm font-extrabold text-emerald-700">
                       DETAL ·{" "}
                       {formatPrice(
                         quickProduct.divisaPrice ?? quickProduct.price,
@@ -1363,7 +1363,7 @@ function ProductCard({
         {/* Bloque de precios estilo PROMO DIVISAS / MAYOR / DETAL / BCV */}
         <div className="pt-2 border-t border-rose-100 space-y-1">
           {hasPromoDivisa && (
-            <div className="text-[10px] font-extrabold text-emerald-600 uppercase tracking-wider">
+            <div className="text-xs sm:text-[13px] font-extrabold text-emerald-600 uppercase tracking-wide">
               PROMO DIVISAS
             </div>
           )}
@@ -1371,7 +1371,7 @@ function ProductCard({
           {(product.wholesaleDivisaPrice != null ||
             product.wholesalePrice != null) && (
             <div>
-              <div className="text-xs font-extrabold text-[#1f1126]">
+              <div className="text-[13px] font-extrabold text-emerald-700">
                 MAYOR ·{" "}
                 {formatPrice(
                   product.wholesaleDivisaPrice ?? product.wholesalePrice,
@@ -1390,7 +1390,7 @@ function ProductCard({
           )}
 
           <div>
-            <div className="text-xs font-extrabold text-[#1f1126]">
+            <div className="text-[13px] font-extrabold text-emerald-700">
               DETAL ·{" "}
               {formatPrice(product.divisaPrice ?? product.price, currency)}
             </div>

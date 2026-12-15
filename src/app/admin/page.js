@@ -807,7 +807,7 @@ export default function AdminPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">
                     Marca *
@@ -868,53 +868,6 @@ export default function AdminPage() {
 
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">
-                    Precio Venta ($) *
-                  </label>
-                  <input
-                    required
-                    type="number"
-                    step="0.01"
-                    value={productForm.price}
-                    onChange={(e) =>
-                      setProductForm((p) => ({ ...p, price: e.target.value }))
-                    }
-                    placeholder="0.00"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
-                  />
-                  {productForm.price && Number(settings.bcvRate) > 0 && (
-                    <span className="block text-[10px] text-emerald-700 font-semibold mt-0.5">
-                      ≈ Bs.{" "}
-                      {(
-                        Number(productForm.price) * Number(settings.bcvRate)
-                      ).toLocaleString("es-VE", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                      })}{" "}
-                      (BCV)
-                    </span>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs text-slate-500 mb-1">
-                    Costo
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    value={productForm.costPrice}
-                    onChange={(e) =>
-                      setProductForm((p) => ({
-                        ...p,
-                        costPrice: e.target.value,
-                      }))
-                    }
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs text-slate-500 mb-1">
                     Stock
                   </label>
                   <input
@@ -926,31 +879,30 @@ export default function AdminPage() {
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                   />
                 </div>
-              </div>
 
-              {/* Oferta Divisa & Precio al Mayor */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-emerald-900 mb-1">
-                    Detal en Divisa ($)
+                  <label className="block text-xs text-slate-500 mb-1">
+                    Mínimo Mayor (uds)
                   </label>
                   <input
                     type="number"
-                    step="0.01"
-                    value={productForm.divisaPrice}
+                    min={2}
+                    value={productForm.wholesaleMinQty}
                     onChange={(e) =>
                       setProductForm((p) => ({
                         ...p,
-                        divisaPrice: e.target.value,
+                        wholesaleMinQty: e.target.value,
                       }))
                     }
-                    placeholder="Ej: 14.71"
-                    className="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                   />
                 </div>
+              </div>
 
+              {/* 4 Precios en una sola línea */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-emerald-50/60 border border-emerald-200/80 rounded-xl p-3.5">
                 <div>
-                  <label className="block text-xs font-semibold text-emerald-900 mb-1">
+                  <label className="block text-xs font-semibold text-emerald-800 mb-1">
                     Mayor en Divisa ($)
                   </label>
                   <input
@@ -970,7 +922,7 @@ export default function AdminPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Mayor BCV ($)
+                    Mayor en BCV ($)
                   </label>
                   <input
                     type="number"
@@ -982,25 +934,43 @@ export default function AdminPage() {
                         wholesalePrice: e.target.value,
                       }))
                     }
-                    placeholder="Opcional"
+                    placeholder="Ej: 13.27"
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Mínimo unidades al Mayor
+                  <label className="block text-xs font-semibold text-emerald-800 mb-1">
+                    Detal en Divisa ($)
                   </label>
                   <input
                     type="number"
-                    min={2}
-                    value={productForm.wholesaleMinQty}
+                    step="0.01"
+                    value={productForm.divisaPrice}
                     onChange={(e) =>
                       setProductForm((p) => ({
                         ...p,
-                        wholesaleMinQty: e.target.value,
+                        divisaPrice: e.target.value,
                       }))
                     }
+                    placeholder="Ej: 14.71"
+                    className="w-full px-3 py-1.5 rounded-lg border border-emerald-200 bg-white text-sm"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    Detal en BCV ($) *
+                  </label>
+                  <input
+                    required
+                    type="number"
+                    step="0.01"
+                    value={productForm.price}
+                    onChange={(e) =>
+                      setProductForm((p) => ({ ...p, price: e.target.value }))
+                    }
+                    placeholder="Ej: 17.06"
                     className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-sm"
                   />
                 </div>
