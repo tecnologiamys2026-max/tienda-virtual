@@ -308,10 +308,10 @@ export default function StorefrontPage() {
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="font-display italic text-xl sm:text-2xl font-extrabold tracking-wide bg-gradient-to-r from-[#831843] via-[#db2777] to-[#b89225] bg-clip-text text-transparent">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide bg-gradient-to-r from-[#831843] via-[#db2777] to-[#b89225] bg-clip-text text-transparent leading-none">
                 {settings.storeName}
               </h1>
-              <p className="text-xs font-medium text-rose-600">
+              <p className="text-xs font-medium text-rose-600 mt-0.5">
                 {settings.storeSubtitle}
               </p>
             </div>
@@ -362,7 +362,7 @@ export default function StorefrontPage() {
             <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 text-amber-200 border border-white/25">
               Catálogo Oficial · Moda & Belleza
             </span>
-            <h2 className="font-display italic text-4xl sm:text-5xl font-extrabold tracking-tight text-white drop-shadow-md">
+            <h2 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-white drop-shadow-md">
               {settings.storeName}
             </h2>
             <p className="text-sm text-rose-50">
