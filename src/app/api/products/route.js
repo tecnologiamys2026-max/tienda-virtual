@@ -93,6 +93,16 @@ export async function POST(request) {
       include: { brand: true, category: true, sizes: true, colors: true },
     });
 
+    if (!newProduct.referenceCode) {
+      const autoRef = `REF-${String(newProduct.id).padStart(2, '0')}`;
+      const updatedWithRef = await prisma.product.update({
+        where: { id: newProduct.id },
+        data: { referenceCode: autoRef },
+        include: { brand: true, category: true, sizes: true, colors: true },
+      });
+      return NextResponse.json(updatedWithRef, { status: 201 });
+    }
+
     return NextResponse.json(newProduct, { status: 201 });
   } catch (error) {
     console.error('Error POST /api/products:', error);
@@ -130,7 +140,7 @@ export async function PUT(request) {
     const colorIds = parseIdList(data, 'colorIds', 'colors');
 
     const updateData = {
-      referenceCode,
+      referenceCode: referenceCode || `REF-${String(id).padStart(2, '0')}`,
       name,
       description,
       price: parseFloat(price),

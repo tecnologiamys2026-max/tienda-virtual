@@ -195,7 +195,9 @@ export default function StorefrontPage() {
         {
           key,
           productId: product.id,
-          referenceCode: product.referenceCode || null,
+          referenceCode:
+            product.referenceCode ||
+            `REF-${String(product.id).padStart(2, "0")}`,
           name: product.name,
           price: Number(product.price),
           divisaPrice:
@@ -413,7 +415,9 @@ export default function StorefrontPage() {
 
     const lines = cart.map((item, idx) => {
       const unitPrice = getEffectiveUnitPrice(item, payMode);
-      const refStr = item.referenceCode ? `[Ref: ${item.referenceCode}] ` : "";
+      const refCode =
+        item.referenceCode || `REF-${String(item.productId).padStart(2, "0")}`;
+      const refStr = `[Ref: ${refCode}] `;
       const details = [item.selectedSize, item.selectedColor]
         .filter(Boolean)
         .join(" · ");
@@ -888,11 +892,11 @@ export default function StorefrontPage() {
                       <span className="text-[11px] font-semibold text-fuchsia-700 uppercase">
                         {quickProduct.brand?.name} · {quickProduct.category?.name}
                       </span>
-                      {quickProduct.referenceCode && (
-                        <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">
-                          Ref: {quickProduct.referenceCode}
-                        </span>
-                      )}
+                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-bold">
+                        Ref:{" "}
+                        {quickProduct.referenceCode ||
+                          `REF-${String(quickProduct.id).padStart(2, "0")}`}
+                      </span>
                     </div>
                     <h3 className="text-xl font-bold text-[#1f1126]">
                       {quickProduct.name}
@@ -1090,11 +1094,12 @@ export default function StorefrontPage() {
                     )}
                     <div className="flex-1 min-w-0">
                       <h4 className="text-sm font-semibold text-[#1f1126] truncate">
-                        {item.referenceCode && (
-                          <span className="text-[10px] font-mono text-slate-500 mr-1">
-                            [{item.referenceCode}]
-                          </span>
-                        )}
+                        <span className="text-[10px] font-mono text-rose-700 font-bold mr-1.5">
+                          [
+                          {item.referenceCode ||
+                            `REF-${String(item.productId).padStart(2, "0")}`}
+                          ]
+                        </span>
                         {item.name}
                       </h4>
                       {(item.selectedSize || item.selectedColor) && (
@@ -1312,10 +1317,11 @@ function ProductCard({
         <div className="space-y-1">
           <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
             <span className="text-rose-600 font-mono">
-              {product.referenceCode || product.brand?.name}
+              {product.referenceCode ||
+                `REF-${String(product.id).padStart(2, "0")}`}
             </span>
             <span className="text-slate-400 font-medium">
-              {product.category?.name}
+              {product.brand?.name} · {product.category?.name}
             </span>
           </div>
           <h3

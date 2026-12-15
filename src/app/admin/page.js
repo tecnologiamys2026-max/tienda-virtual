@@ -742,7 +742,7 @@ export default function AdminPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
                   <label className="block text-xs text-slate-500 mb-1">
-                    Referencia (ej: 03)
+                    Referencia (auto si queda vacío)
                   </label>
                   <input
                     type="text"
@@ -753,7 +753,7 @@ export default function AdminPage() {
                         referenceCode: e.target.value,
                       }))
                     }
-                    placeholder="Ej: REF-03"
+                    placeholder="Automática (ej: REF-01)"
                     className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                   />
                 </div>
@@ -1646,14 +1646,20 @@ export default function AdminPage() {
                       </div>
 
                       <div className="text-[11px] text-slate-600">
-                        {(o.items || []).map((it) => (
-                          <div key={it.id}>
-                            • {it.product?.name} x{it.quantity}{" "}
-                            {[it.selectedSize, it.selectedColor]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </div>
-                        ))}
+                        {(o.items || []).map((it) => {
+                          const itemRef =
+                            it.product?.referenceCode ||
+                            `REF-${String(it.productId).padStart(2, "0")}`;
+                          return (
+                            <div key={it.id}>
+                              • <span className="font-mono font-semibold">[{itemRef}]</span>{" "}
+                              {it.product?.name} x{it.quantity}{" "}
+                              {[it.selectedSize, it.selectedColor]
+                                .filter(Boolean)
+                                .join(" · ")}
+                            </div>
+                          );
+                        })}
                       </div>
 
                       <div className="flex flex-wrap items-center justify-end gap-2 pt-1 border-t border-slate-200/60">
