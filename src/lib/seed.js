@@ -2,7 +2,7 @@ import prisma from '@/lib/prisma';
 
 const DEFAULT_SETTINGS = {
   storeName: 'EMESHOP',
-  storeSubtitle: 'Ropa, Belleza, Carteras & Perfumería',
+  storeSubtitle: 'Maquillaje | Skincare | Cuidado Capilar | Carteras | Accesorios',
   currency: 'USD',
   bcvRate: '52.50',
   wholesaleMinQty: '3',

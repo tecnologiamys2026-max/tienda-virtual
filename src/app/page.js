@@ -545,10 +545,20 @@ export default function StorefrontPage() {
               <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[0.12em] text-white drop-shadow-md">
                 {settings.storeName}
               </h2>
-              <p className="text-sm text-rose-50">
-                Explora nuestras colecciones de ropa por talla y color, y fragancias,
-                maquillaje y accesorios. Haz tu pedido directo por WhatsApp.
-              </p>
+              <div className="text-xs sm:text-sm text-rose-50 space-y-1.5 leading-relaxed">
+                <p className="font-semibold text-amber-200">
+                  Maquillaje | Skincare | Cuidado Capilar | Carteras | Accesorios.
+                </p>
+                <p>
+                  <span className="font-semibold text-white">
+                    Ventas al mayor y detal
+                  </span>
+                  <br />3 piezas de la misma categoría y 6 piezas surtidas
+                </p>
+                <p className="font-medium text-rose-100">
+                  Envíos a todo el país (MRW, Zoom)
+                </p>
+              </div>
             </div>
           </div>
 
