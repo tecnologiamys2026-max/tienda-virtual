@@ -476,9 +476,11 @@ export default function StorefrontPage() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-rose-200/80 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-rose-600 via-pink-600 to-fuchsia-700 text-white flex items-center justify-center shadow-md shadow-rose-500/25">
-              <Sparkles className="h-5 w-5" />
-            </div>
+            <img
+              src="/logo.png"
+              alt={settings.storeName}
+              className="h-12 w-12 rounded-xl object-contain bg-white border border-rose-200/80 shadow-sm p-0.5"
+            />
             <div>
               <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide bg-gradient-to-r from-[#831843] via-[#db2777] to-[#b89225] bg-clip-text text-transparent leading-none">
                 {settings.storeName}
@@ -530,17 +532,24 @@ export default function StorefrontPage() {
       {/* Hero Banner */}
       <section className="bg-gradient-to-r from-[#831843] via-[#be185d] to-[#9d174d] text-white shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 sm:py-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-          <div className="space-y-2 max-w-xl">
-            <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 text-amber-200 border border-white/25">
-              Catálogo Oficial · Moda & Belleza
-            </span>
-            <h2 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-white drop-shadow-md">
-              {settings.storeName}
-            </h2>
-            <p className="text-sm text-rose-50">
-              Explora nuestras colecciones de ropa por talla y color, y fragancias,
-              maquillaje y accesorios. Haz tu pedido directo por WhatsApp.
-            </p>
+          <div className="flex items-center gap-5 max-w-2xl">
+            <img
+              src="/logo.png"
+              alt={settings.storeName}
+              className="hidden sm:block h-24 w-24 rounded-2xl object-contain bg-white p-1.5 shadow-xl shrink-0"
+            />
+            <div className="space-y-2">
+              <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 text-amber-200 border border-white/25">
+                Catálogo Oficial · Moda & Belleza
+              </span>
+              <h2 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-white drop-shadow-md">
+                {settings.storeName}
+              </h2>
+              <p className="text-sm text-rose-50">
+                Explora nuestras colecciones de ropa por talla y color, y fragancias,
+                maquillaje y accesorios. Haz tu pedido directo por WhatsApp.
+              </p>
+            </div>
           </div>
 
           <div className="flex flex-wrap gap-2.5">

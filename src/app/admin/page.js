@@ -656,7 +656,11 @@ export default function AdminPage() {
       <header className="bg-white border-b border-rose-100 sticky top-0 z-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <Store className="h-5 w-5 text-fuchsia-700" />
+            <img
+              src="/logo.png"
+              alt={settings.storeName}
+              className="h-10 w-10 rounded-xl object-contain bg-white border border-rose-200 p-0.5 shadow-sm"
+            />
             <div>
               <h1 className="text-base font-bold text-[#1f1126]">
                 Admin · {settings.storeName}
