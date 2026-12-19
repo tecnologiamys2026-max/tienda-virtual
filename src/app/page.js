@@ -482,10 +482,10 @@ export default function StorefrontPage() {
               className="h-12 w-12 rounded-xl object-contain bg-white border border-rose-200/80 shadow-sm p-0.5"
             />
             <div>
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide bg-gradient-to-r from-[#831843] via-[#db2777] to-[#b89225] bg-clip-text text-transparent leading-none">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-[0.14em] text-[#c75b7a] leading-none">
                 {settings.storeName}
               </h1>
-              <p className="text-xs font-medium text-rose-600 mt-0.5">
+              <p className="text-[11px] font-medium tracking-wide text-rose-500 mt-1">
                 {settings.storeSubtitle}
               </p>
             </div>
@@ -542,7 +542,7 @@ export default function StorefrontPage() {
               <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest font-bold px-3 py-1 rounded-full bg-white/15 text-amber-200 border border-white/25">
                 Catálogo Oficial · Moda & Belleza
               </span>
-              <h2 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-white drop-shadow-md">
+              <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[0.12em] text-white drop-shadow-md">
                 {settings.storeName}
               </h2>
               <p className="text-sm text-rose-50">
