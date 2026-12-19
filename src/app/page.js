@@ -422,10 +422,14 @@ export default function StorefrontPage() {
         .filter(Boolean)
         .join(" · ");
       const detailStr = details ? ` (${details})` : "";
+      const photoLine =
+        item.imageUrl && item.imageUrl.startsWith("http")
+          ? `\n   📷 Foto: ${item.imageUrl}`
+          : "";
       return `${idx + 1}. ${refStr}${item.name}${detailStr} x${item.quantity} = ${formatPrice(
         unitPrice * item.quantity,
         settings.currency
-      )}`;
+      )}${photoLine}`;
     });
 
     const totalLine = isDivisaPayment
