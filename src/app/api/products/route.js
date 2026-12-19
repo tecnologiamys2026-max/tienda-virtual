@@ -207,9 +207,14 @@ export async function DELETE(request) {
   try {
     const { id } = await request.json();
     if (!id) return NextResponse.json({ error: 'ID requerido' }, { status: 400 });
-    await prisma.product.delete({ where: { id: Number(id) } });
+    const productId = Number(id);
+    await prisma.$transaction([
+      prisma.orderItem.deleteMany({ where: { productId } }),
+      prisma.product.delete({ where: { id: productId } }),
+    ]);
     return NextResponse.json({ success: true });
   } catch (error) {
+    console.error('Error DELETE /api/products:', error);
     return NextResponse.json({ error: 'Error al eliminar el producto' }, { status: 500 });
   }
 }

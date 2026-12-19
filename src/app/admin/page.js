@@ -343,6 +343,9 @@ export default function AdminPage() {
     if (res.ok) {
       toast.success("Producto eliminado");
       await loadAllData();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || "No se pudo eliminar el producto");
     }
   }
 
